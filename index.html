@@ -363,12 +363,17 @@
             <button class="mode-btn subtract" data-mode="subtract">➖ Subtract</button>
             <button class="mode-btn multiply" data-mode="multiply">✖️ Multiply</button>
             <button class="mode-btn divide" data-mode="divide">➗ Divide</button>
+            <button class="mode-btn sci-btn" data-mode="power">x^y (Power)</button>
             <button class="mode-btn sci-btn" data-mode="sqrt">√x (Sqrt)</button>
             <button class="mode-btn sci-btn" data-mode="square">x² (Square)</button>
+            <button class="mode-btn sci-btn" data-mode="exp10">10^x</button>
+            <button class="mode-btn sci-btn" data-mode="expE">e^x</button>
+            <button class="mode-btn sci-btn" data-mode="ln">ln(x)</button>
+            <button class="mode-btn sci-btn" data-mode="log">log10(x)</button>
+            <button class="mode-btn sci-btn" data-mode="factorial">x! (Fact)</button>
             <button class="mode-btn sci-btn" data-mode="percent">% (Percent)</button>
             <button class="mode-btn sci-btn" data-mode="sin">sin(x)</button>
             <button class="mode-btn sci-btn" data-mode="cos">cos(x)</button>
-            <button class="mode-btn sci-btn" data-mode="log">log10(x)</button>
         </div>
     </div>
 
@@ -462,6 +467,18 @@
                 utterance.rate = 1.15;
                 window.speechSynthesis.speak(utterance);
             }
+        }
+
+        // Helper function for factorial calculation
+        function calcFactorial(n) {
+            if (n < 0) return NaN;
+            if (n === 0 || n === 1) return 1;
+            if (n > 170) return Infinity; // Prevent JavaScript overflow limit
+            let res = 1;
+            for (let i = 2; i <= Math.floor(n); i++) {
+                res *= i;
+            }
+            return res;
         }
 
         // Toggle Input Mode (Single vs Multi-Digit)
@@ -577,16 +594,25 @@
                     result = isFirstOperation ? val : prevResult / val;
                     logMsg = `${prevResult} ÷ ${val}`;
                     break;
+                case 'power':
+                    result = isFirstOperation ? val : Math.pow(prevResult, val);
+                    logMsg = isFirstOperation ? `x^${val}` : `${prevResult}^${val}`;
+                    break;
 
                 case 'sqrt': result = Math.sqrt(val); logMsg = `√(${val})`; break;
                 case 'square': result = Math.pow(val, 2); logMsg = `(${val})²`; break;
+                case 'exp10': result = Math.pow(10, val); logMsg = `10^(${val})`; break;
+                case 'expE': result = Math.exp(val); logMsg = `e^(${val})`; break;
+                case 'ln':
+                    if (val <= 0) { alert("ln requires a positive number!"); return; }
+                    result = Math.log(val); logMsg = `ln(${val})`; break;
+                case 'log':
+                    if (val <= 0) { alert("log requires a positive number!"); return; }
+                    result = Math.log10(val); logMsg = `log10(${val})`; break;
+                case 'factorial': result = calcFactorial(val); logMsg = `${val}!`; break;
                 case 'percent': result = val / 100; logMsg = `${val}%`; break;
                 case 'sin': result = Math.sin(val * (Math.PI / 180)); logMsg = `sin(${val}°)`; break;
                 case 'cos': result = Math.cos(val * (Math.PI / 180)); logMsg = `cos(${val}°)`; break;
-                case 'log':
-                    if (val <= 0) return;
-                    result = Math.log10(val); logMsg = `log10(${val})`;
-                    break;
             }
 
             result = Math.round(result * 100000) / 100000;
@@ -619,7 +645,8 @@
         }
 
         function executeMultiOperation() {
-            if (!inputBuffer && !['sqrt', 'square', 'percent', 'sin', 'cos', 'log'].includes(currentMode)) return;
+            const singleOperandFunctions = ['sqrt', 'square', 'exp10', 'expE', 'ln', 'log', 'factorial', 'percent', 'sin', 'cos'];
+            if (!inputBuffer && !singleOperandFunctions.includes(currentMode)) return;
 
             const operand = inputBuffer !== "" ? parseFloat(inputBuffer) : result;
             let prevResult = result;
@@ -634,16 +661,25 @@
                     result = isFirstOperation ? operand : prevResult / operand;
                     logMsg = `${prevResult} ÷ ${operand}`;
                     break;
+                case 'power':
+                    result = isFirstOperation ? operand : Math.pow(prevResult, operand);
+                    logMsg = isFirstOperation ? `x^${operand}` : `${prevResult}^${operand}`;
+                    break;
 
                 case 'sqrt': result = Math.sqrt(operand); logMsg = `√(${operand})`; break;
                 case 'square': result = Math.pow(operand, 2); logMsg = `(${operand})²`; break;
+                case 'exp10': result = Math.pow(10, operand); logMsg = `10^(${operand})`; break;
+                case 'expE': result = Math.exp(operand); logMsg = `e^(${operand})`; break;
+                case 'ln':
+                    if (operand <= 0) { alert("ln requires a positive number!"); return; }
+                    result = Math.log(operand); logMsg = `ln(${operand})`; break;
+                case 'log':
+                    if (operand <= 0) { alert("log requires a positive number!"); return; }
+                    result = Math.log10(operand); logMsg = `log10(${operand})`; break;
+                case 'factorial': result = calcFactorial(operand); logMsg = `${operand}!`; break;
                 case 'percent': result = operand / 100; logMsg = `${operand}%`; break;
                 case 'sin': result = Math.sin(operand * (Math.PI / 180)); logMsg = `sin(${operand}°)`; break;
                 case 'cos': result = Math.cos(operand * (Math.PI / 180)); logMsg = `cos(${operand}°)`; break;
-                case 'log':
-                    if (operand <= 0) return;
-                    result = Math.log10(operand); logMsg = `log10(${operand})`;
-                    break;
             }
 
             result = Math.round(result * 100000) / 100000;
