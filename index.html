@@ -485,7 +485,7 @@
             dotBtn.classList.remove('disabled');
             backspaceBtn.classList.remove('disabled');
             executeBtn.classList.remove('disabled');
-            instructionText.innerText = "Multi-Digit Mode: Hold digits to build buffer. Pinch 👌 = Dot (.), Fist ✊ = Execute (=).";
+            instructionText.innerText = "Multi-Digit Mode: Hold digits to build buffer. Pinch 👌 = Dot (.). Use buttons for execute/reset.";
             clearAll();
         });
 
@@ -718,18 +718,13 @@
                             // Single Digit Execution
                             const numVal = parseInt(smoothedState, 10);
                             if (!isNaN(numVal) && numVal > 0) processSingleDigit(numVal);
-                            if (smoothedState === "5") clearAll();
                         } else {
-                            // Multi Digit Execution
+                            // Multi Digit Execution (Pinch = Dot, standard digits append)
                             if (smoothedState === "PINCH") {
                                 appendDot();
-                            } else if (smoothedState === "0" && inputBuffer.length > 0) {
-                                executeMultiOperation();
-                            } else if (smoothedState === "5" && inputBuffer.length === 0) {
-                                clearAll();
                             } else {
                                 const numVal = parseInt(smoothedState, 10);
-                                if (!isNaN(numVal) && numVal > 0) appendDigit(numVal);
+                                if (!isNaN(numVal) && numVal >= 0) appendDigit(numVal);
                             }
                         }
 
@@ -755,7 +750,7 @@
         // Control Buttons
         document.getElementById('append-btn').addEventListener('click', () => {
             const num = parseInt(currentDetectedState, 10);
-            if (!isNaN(num) && num > 0) {
+            if (!isNaN(num) && num >= 0) {
                 if (inputMode === "single") processSingleDigit(num);
                 else appendDigit(num);
             }
